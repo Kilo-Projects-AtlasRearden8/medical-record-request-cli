@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "medical-record-request-cli"
+version = "1.0.0"
+description = "Draft HIPAA-style medical records requests and track fulfillment locally (education only)."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Asdale Dynamics, LLC"}]
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+medical-records = "medical_record_request_cli.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["medical_record_request_cli*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
