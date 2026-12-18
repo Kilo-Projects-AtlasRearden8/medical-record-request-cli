@@ -1,54 +1,86 @@
 # Medical Records Request CLI
 
-A local-first Python CLI that drafts printable HIPAA-style medical records
-requests and tracks fulfillment locally in JSON. Education only — not medical
-or legal advice.
+A local-first Python CLI that helps you draft printable HIPAA-style medical
+records requests and track each request's fulfillment — all on your own
+computer, with no accounts and nothing sent to the cloud.
 
 Published by **Asdale Dynamics, LLC** (Indiana, formed October 2026).
-Beginner-friendly AI education, books, guides, and practical tools.
-https://dylanasdale.github.io
+Asdale Dynamics makes beginner-friendly AI education, books, guides, and
+practical tools. Learn more at https://dylanasdale.github.io
 
-## What it does
+---
 
-Patients have a right to obtain their own medical records under HIPAA
-(45 CFR 164.524), but every provider uses different forms, fax numbers, and
-follow-up procedures. This tool helps you:
+## Education only — not medical or legal advice
+
+This tool is published for **educational purposes only**. Asdale Dynamics, LLC
+is not a law firm and not a healthcare provider. This tool does not give
+medical or legal advice, and it does not guarantee that any provider will
+fulfill a request. Every letter it produces includes an education-only
+disclaimer. Before sending a request, confirm each provider's current release
+process, forms, fees, and address.
+
+---
+
+## Why this exists
+
+Patients have a legal right to see their own medical records under HIPAA
+(45 CFR 164.524). In practice, every hospital, clinic, lab, and imaging
+center uses different forms, fax numbers, portals, and follow-up steps, so
+requests get lost and patients never hear back.
+
+This CLI helps with the paperwork side:
 
 - Draft a printable, provider-specific request letter for each provider.
 - Track every request locally: request date, 30-day HIPAA fulfillment
-  deadline, and status (pending/fulfilled).
-- See which requests are overdue.
+  deadline, and status (pending or fulfilled).
+- Spot requests that are past their deadline.
 
-Everything stays on your computer in a local JSON file. No accounts, no cloud
-storage, no personal data leaves your machine.
+Everything stays on your computer in a local JSON file. No cloud, no signup,
+no personal data leaves your machine.
 
 ## Installation
 
-Copy this repository to your computer, then:
+You need Python 3.9 or newer.
+
+From the project folder:
 
 ```bash
-cd medical-record-request-cli
 pip install .
 ```
 
-Or run directly from the folder without installing:
+If your system blocks installing packages (a "externally managed environment"
+error), use a virtual environment first:
 
 ```bash
-python -m medical_record_request_cli --help
+python3 -m venv .venv
+source .venv/bin/activate
+pip install .
 ```
 
-## Usage
-
-Initialize a tracking file:
+You can also run it directly from the folder without installing:
 
 ```bash
-python -m medical_record_request_cli init --file records.json
+python3 -m medical_record_request_cli --help
 ```
 
-Draft a printable request letter and save it to a `letters/` folder:
+Once installed, the `medical-records` command is available.
+
+## Usage — step by step
+
+### 1. Create a tracking file
 
 ```bash
-python -m medical_record_request_cli draft \
+python3 -m medical_record_request_cli init --file records.json
+```
+
+This creates an empty local JSON file where your requests will be tracked.
+
+### 2. Draft a request letter
+
+Draft a printable letter for a provider and save it to a `letters/` folder:
+
+```bash
+python3 -m medical_record_request_cli draft \
   --provider "City General Hospital" \
   --address "100 Main Street, Anytown, IN 46060" \
   --patient "Jane Doe" \
@@ -59,10 +91,17 @@ python -m medical_record_request_cli draft \
   --out letters
 ```
 
-Add the request to local tracking:
+The letter prints to your terminal and is saved to
+`letters/City_General_Hospital_draft_records_request.txt`. It includes the
+patient's name, date of birth, address, the records requested, a HIPAA
+reference (45 CFR 164.524), and an education-only disclaimer.
+
+### 3. Track the request
+
+Add the request to your local tracking file so you can follow up on it:
 
 ```bash
-python -m medical_record_request_cli add --file records.json \
+python3 -m medical_record_request_cli add --file records.json \
   --provider "City General Hospital" \
   --address "100 Main Street, Anytown, IN 46060" \
   --patient "Jane Doe" \
@@ -73,22 +112,60 @@ python -m medical_record_request_cli add --file records.json \
   --letter letters/City_General_Hospital_req_001_records_request.txt
 ```
 
-List all tracked requests:
+Each request gets an id like `req_001`, `req_002`, and a 30-day deadline.
+
+### 4. See your requests
+
+List everything you're tracking:
 
 ```bash
-python -m medical_record_request_cli list --file records.json
+python3 -m medical_record_request_cli list --file records.json
 ```
 
-Show only requests past their 30-day HIPAA deadline:
+See only requests past their 30-day HIPAA deadline:
 
 ```bash
-python -m medical_record_request_cli list --file records.json --overdue
+python3 -m medical_record_request_cli list --file records.json --overdue
 ```
 
-Mark a request as fulfilled:
+### 5. Mark a request fulfilled
+
+When a provider sends the records:
 
 ```bash
-python -m medical_record_request_cli fulfill --file records.json --id req_001
+python3 -m medical_record_request_cli fulfill --file records.json --id req_001
+```
+
+## Example letter output
+
+```
+Jane Doe
+12 Oak Lane, Anytown, IN 46060
+
+2026-12-18
+
+Medical Records Department
+City General Hospital
+100 Main Street, Anytown, IN 46060
+
+RE: Request for Medical Records Under HIPAA (45 CFR 164.524)
+
+...
+
+To Whom It May Concern:
+
+I am requesting copies of the following medical records for Jane Doe
+(date of birth 1980-05-12): Cardiology notes; Lab results; Imaging reports.
+
+This request is made under the HIPAA Privacy Rule, 45 CFR 164.524, which
+gives patients the right to access their protected health information...
+
+Sincerely,
+
+Jane Doe
+
+---
+EDUCATION ONLY - NOT MEDICAL OR LEGAL ADVICE. ...
 ```
 
 ## Testing
@@ -100,14 +177,18 @@ pip install pytest
 pytest
 ```
 
-## Education only
+The package includes unit tests for letter generation, local JSON tracking,
+and the command-line interface.
 
-This tool is published by Asdale Dynamics, LLC for educational purposes. It is
-not a law firm, not a healthcare provider, and does not provide medical or
-legal advice. Confirm each provider's current release process before sending
-any request. Letters generated by this tool include an education-only
-disclaimer.
+## What this is NOT
+
+- Not a substitute for a provider's official release form.
+- Not medical advice, legal advice, or a guarantee of fulfillment.
+- Not a cloud service — nothing is stored or sent online.
 
 ## License
 
 MIT License. Copyright (c) 2026 Asdale Dynamics, LLC. See LICENSE.
+
+Credit: Asdale Dynamics, LLC — beginner-friendly AI education, books, guides,
+and practical tools (https://dylanasdale.github.io).

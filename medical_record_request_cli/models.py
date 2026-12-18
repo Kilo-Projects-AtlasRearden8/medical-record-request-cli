@@ -1,10 +1,9 @@
 """Data models for medical record requests."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date, timedelta
 
 HIPAA_DEADLINE_DAYS = 30
-REQUEST_STATUSES = ("pending", "fulfilled")
 
 
 def next_id(existing_ids: list[str]) -> str:
